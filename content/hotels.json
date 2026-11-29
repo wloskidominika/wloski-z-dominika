@@ -1,4 +1,155 @@
 {
  "page_visible": true,
- "items": []
+ "items": [
+  {
+   "id": "b-b-residenza-gurnea",
+   "visible": true,
+   "type": "bnb",
+   "title": {
+    "it": "B&B Residenza Gurnea",
+    "de": "B&B Residenza Gurnea",
+    "en": "B&B Residenza Gurnea",
+    "pl": "B&B Residenza Gurnea",
+    "es": "B&B Residenza Gurnea"
+   },
+   "place": "Tropea",
+   "img": "/media/b-b-residenza-gurnea-1.jpg",
+   "photos": [
+    "/media/b-b-residenza-gurnea-2.jpg",
+    "/media/b-b-residenza-gurnea-3.jpg",
+    "/media/b-b-residenza-gurnea-4.jpg",
+    "/media/b-b-residenza-gurnea-5.jpg",
+    "/media/b-b-residenza-gurnea-6.jpg",
+    "/media/b-b-residenza-gurnea-7.jpg",
+    "/media/b-b-residenza-gurnea-8.jpg",
+    "/media/b-b-residenza-gurnea-9.jpg",
+    "/media/b-b-residenza-gurnea-10.jpg",
+    "/media/b-b-residenza-gurnea-11.jpg",
+    "/media/b-b-residenza-gurnea-12.jpg",
+    "/media/b-b-residenza-gurnea-13.jpg",
+    "/media/b-b-residenza-gurnea-14.jpg",
+    "/media/b-b-residenza-gurnea-15.jpg",
+    "/media/b-b-residenza-gurnea-16.jpg",
+    "/media/b-b-residenza-gurnea-17.jpg"
+   ],
+   "info": {
+    "it": "4 camere · alcune vista mare · 450 m dalla piazza di Tropea",
+    "de": "4 Zimmer · teils mit Meerblick · 450 m vom Hauptplatz in Tropea",
+    "en": "4 rooms · some with sea view · 450 m from Tropea's main square",
+    "pl": "4 pokoje · niektóre z widokiem na morze · 450 m od rynku w Tropei",
+    "es": "4 habitaciones · algunas con vistas al mar · a 450 m de la plaza de Tropea"
+   },
+   "desc": {
+    "it": "Il B&B Residenza Gurnea si trova nel cuore di Tropea, a soli 450 metri dalla piazza principale e a pochi passi dal centro storico e dalle spiagge.\n\nOffre 4 camere accoglienti e curate, alcune con vista mare, tutte con bagno privato, aria condizionata e Wi-Fi in fibra ottica. La camera 202, con la sua splendida vista sul mare, è la più richiesta.\n\nLa colazione italiana è servita con prodotti in camera e macchina del caffè. Il parcheggio privato è gratuito.",
+    "de": "Das B&B Residenza Gurnea liegt im Herzen von Tropea, nur 450 Meter vom Hauptplatz und wenige Schritte von der Altstadt und den Stränden entfernt.\n\nEs bietet 4 gemütliche, gepflegte Zimmer, einige mit Meerblick, alle mit eigenem Bad, Klimaanlage und Glasfaser-WLAN. Zimmer 202 mit seinem herrlichen Meerblick ist das beliebteste.\n\nDas italienische Frühstück gibt es mit Produkten und Kaffeemaschine im Zimmer. Der private Parkplatz ist kostenlos.",
+    "en": "B&B Residenza Gurnea is in the heart of Tropea, just 450 metres from the main square and a short walk from the old town and the beaches.\n\nIt has 4 welcoming, well-kept rooms, some with sea views, all with a private bathroom, air conditioning and fibre Wi-Fi. Room 202, with its beautiful sea view, is the most requested.\n\nItalian breakfast is provided with products and a coffee machine in the room. Private parking is free.",
+    "pl": "B&B Residenza Gurnea znajduje się w samym sercu Tropei, zaledwie 450 metrów od głównego placu i kilka kroków od starego miasta i plaż.\n\nOferuje 4 przytulne, zadbane pokoje, niektóre z widokiem na morze, wszystkie z prywatną łazienką, klimatyzacją i światłowodowym Wi-Fi. Najczęściej wybierany jest pokój 202 z pięknym widokiem na morze.\n\nWłoskie śniadanie to produkty i ekspres do kawy w pokoju. Prywatny parking jest bezpłatny.",
+    "es": "El B&B Residenza Gurnea está en el corazón de Tropea, a solo 450 metros de la plaza principal y a pocos pasos del casco antiguo y de las playas.\n\nOfrece 4 habitaciones acogedoras y cuidadas, algunas con vistas al mar, todas con baño privado, aire acondicionado y Wi-Fi por fibra. La habitación 202, con sus preciosas vistas al mar, es la más solicitada.\n\nEl desayuno italiano se sirve con productos y cafetera en la habitación. El aparcamiento privado es gratuito."
+   },
+   "amenities": {
+    "it": [
+     "Wi-Fi gratuito veloce in fibra ottica",
+     "Colazione italiana (prodotti in camera, macchina del caffè)",
+     "Aria condizionata inverter (anche in inverno)",
+     "Parcheggio privato gratuito",
+     "Bagno privato con bidet in ogni camera",
+     "TV a schermo piatto e frigorifero",
+     "Alcune camere con vista mare"
+    ],
+    "de": [
+     "Kostenloses schnelles Glasfaser-WLAN",
+     "Italienisches Frühstück (Produkte im Zimmer, Kaffeemaschine)",
+     "Inverter-Klimaanlage (auch im Winter)",
+     "Kostenloser privater Parkplatz",
+     "Eigenes Bad mit Bidet in jedem Zimmer",
+     "Flachbild-TV und Kühlschrank",
+     "Einige Zimmer mit Meerblick"
+    ],
+    "en": [
+     "Free fast fibre Wi-Fi",
+     "Italian breakfast (products in the room, coffee machine)",
+     "Inverter air conditioning (also in winter)",
+     "Free private parking",
+     "Private bathroom with bidet in every room",
+     "Flat-screen TV and fridge",
+     "Some rooms with sea view"
+    ],
+    "pl": [
+     "Bezpłatne szybkie Wi-Fi światłowodowe",
+     "Włoskie śniadanie (produkty w pokoju, ekspres do kawy)",
+     "Klimatyzacja inwerterowa (także zimą)",
+     "Bezpłatny prywatny parking",
+     "Prywatna łazienka z bidetem w każdym pokoju",
+     "Telewizor z płaskim ekranem i lodówka",
+     "Niektóre pokoje z widokiem na morze"
+    ],
+    "es": [
+     "Wi-Fi gratuito rápido por fibra",
+     "Desayuno italiano (productos en la habitación, cafetera)",
+     "Aire acondicionado inverter (también en invierno)",
+     "Aparcamiento privado gratuito",
+     "Baño privado con bidé en cada habitación",
+     "TV de pantalla plana y nevera",
+     "Algunas habitaciones con vistas al mar"
+    ]
+   },
+   "distances": {
+    "it": [
+     "Piazza di Tropea: 450 m"
+    ],
+    "de": [
+     "Hauptplatz Tropea: 450 m"
+    ],
+    "en": [
+     "Tropea main square: 450 m"
+    ],
+    "pl": [
+     "Rynek w Tropei: 450 m"
+    ],
+    "es": [
+     "Plaza de Tropea: 450 m"
+    ]
+   },
+   "map": "Tropea VV",
+   "cin": "IT102044B4DA6HWCB6",
+   "cir": "102044-AFF-00170"
+  },
+  {
+   "id": "hotel-zambrone",
+   "visible": true,
+   "type": "hotel",
+   "title": {
+    "it": "Hotel Zambrone",
+    "de": "Hotel Zambrone",
+    "en": "Hotel Zambrone",
+    "pl": "Hotel Zambrone",
+    "es": "Hotel Zambrone"
+   },
+   "place": "Zambrone",
+   "img": "/media/hotel-zambrone-1.jpg",
+   "photos": [
+    "/media/hotel-zambrone-2.jpg",
+    "/media/hotel-zambrone-3.jpg",
+    "/media/hotel-zambrone-4.jpg",
+    "/media/hotel-zambrone-5.jpg"
+   ],
+   "info": {
+    "it": "Costa degli Dei · a pochi minuti da Tropea e Capo Vaticano",
+    "de": "Costa degli Dei · wenige Minuten von Tropea und Capo Vaticano",
+    "en": "Coast of the Gods · a few minutes from Tropea and Capo Vaticano",
+    "pl": "Wybrzeże Bogów · kilka minut od Tropei i Capo Vaticano",
+    "es": "Costa de los Dioses · a pocos minutos de Tropea y Capo Vaticano"
+   },
+   "desc": {
+    "it": "L'Hotel Zambrone si trova a Zambrone, sulla Costa degli Dei, a pochi minuti da Tropea e da Capo Vaticano.\n\nOffre camere confortevoli e luminose vicino al mare, con bagno privato e aria condizionata, e una vista aperta sul verde e sul mare.\n\nÈ una base tranquilla per scoprire le spiagge e i borghi della costa. Scrivici per disponibilità e prezzi.",
+    "de": "Das Hotel Zambrone liegt in Zambrone an der Costa degli Dei, nur wenige Minuten von Tropea und Capo Vaticano entfernt.\n\nEs bietet komfortable, helle Zimmer in Meeresnähe mit eigenem Bad und Klimaanlage sowie einen weiten Blick ins Grüne und aufs Meer.\n\nEin ruhiger Ausgangspunkt, um die Strände und Dörfer der Küste zu entdecken. Schreiben Sie uns für Verfügbarkeit und Preise.",
+    "en": "Hotel Zambrone is in Zambrone, on the Coast of the Gods, a few minutes from Tropea and Capo Vaticano.\n\nIt offers comfortable, bright rooms close to the sea, with private bathroom and air conditioning, and an open view over the greenery and the sea.\n\nA quiet base for exploring the beaches and villages of the coast. Write to us for availability and prices.",
+    "pl": "Hotel Zambrone znajduje się w Zambrone, na Wybrzeżu Bogów, kilka minut od Tropei i Capo Vaticano.\n\nOferuje wygodne, jasne pokoje blisko morza, z prywatną łazienką i klimatyzacją, oraz rozległy widok na zieleń i morze.\n\nTo spokojna baza do odkrywania plaż i miasteczek wybrzeża. Napisz do nas, aby zapytać o dostępność i ceny.",
+    "es": "El Hotel Zambrone está en Zambrone, en la Costa de los Dioses, a pocos minutos de Tropea y Capo Vaticano.\n\nOfrece habitaciones cómodas y luminosas cerca del mar, con baño privado y aire acondicionado, y una amplia vista sobre el verde y el mar.\n\nUna base tranquila para descubrir las playas y los pueblos de la costa. Escríbenos para disponibilidad y precios."
+   },
+   "map": "Zambrone VV",
+   "cin": "IT102049A1BRR44D79",
+   "cir": "102049-ALB-00007"
+  }
+ ]
 }

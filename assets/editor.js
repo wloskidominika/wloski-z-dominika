@@ -83,7 +83,12 @@ window.seedSite = async function () {
         if (ch) await sb.from("site_content").update({ data: row.data, updated_at: new Date().toISOString() }).eq("key", "texts"); }
       const { data: hr } = await sb.from("site_content").select("data").eq("key", "hotels").maybeSingle();
       if (hr && hr.data && !hr.data.pub_2611) { hr.data.page_visible = true; hr.data.pub_2611 = true;
-        await sb.from("site_content").update({ data: hr.data, updated_at: new Date().toISOString() }).eq("key", "hotels"); } }
+        await sb.from("site_content").update({ data: hr.data, updated_at: new Date().toISOString() }).eq("key", "hotels"); }
+      /* strutture nuove preparate nel file di base: entrano nell'app una sola volta (se le cancelli non tornano) */
+      if (hr && hr.data) { const sh = await fetch("/content/hotels.json?v=" + Date.now()).then(r => r.json()).catch(() => null);
+        const items = hr.data.items || (hr.data.items = []), done = hr.data.seeded || (hr.data.seeded = []); let ch = false;
+        for (const it of (sh && sh.items) || []) if (it.id && !done.includes(it.id)) { done.push(it.id); ch = true; if (!items.some(x => x.id === it.id)) items.push(it); }
+        if (ch) await sb.from("site_content").update({ data: hr.data, updated_at: new Date().toISOString() }).eq("key", "hotels"); } }
     const { count } = await sb.from("site_posts").select("slug", { count: "exact", head: true });
     if (count === 0) {
       const all = await fetch("/content/blog-all.json?v=" + Date.now()).then(r => r.json()).catch(() => null);
