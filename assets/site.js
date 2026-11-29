@@ -41,7 +41,7 @@ async function loadContent(){
   const get = n => rc[n.replace(".json", "")] ? Promise.resolve(rc[n.replace(".json", "")]) : fetch(ROOT + "content/" + n + "?v=" + Date.now()).then(r => r.json());
   const [st, ex, le, ho, ga, tx, sv, sl, hb] = await Promise.all(["settings.json","excursions.json","lessons.json","houses.json","gallery.json","texts.json","services.json","slugs.json","hotels.json"].map(n => get(n).catch(() => ({}))));
   SLUGS = sl || {};
-  SITE = { contact: st.contact, socials: st.socials || [], excursions: ex.items || [], lessonsIT: le.italian, lessonsPL: le.polish, houses: (ho.items || []).concat((hb.items || []).map(h => Object.assign({ type: "hotel" }, h))), gallery: ga.items || [], services: sv.items || [], hotelsPage: !!hb.page_visible };
+  SITE = { contact: st.contact, socials: st.socials || [], excursions: ex.items || [], lessonsIT: le.italian, lessonsPL: le.polish, houses: (ho.items || []).concat((hb.page_visible ? hb.items || [] : []).map(h => Object.assign({ type: "hotel" }, h))), gallery: ga.items || [], services: sv.items || [], hotelsPage: !!hb.page_visible };
   GUIDE_LANGS = st.guide_langs || ""; T = tx;
   // testi salvati nell'app sopra quelli di base (le frasi nuove del sito restano anche se l'app non le ha ancora)
   if (rc.texts) { try { const base = await fetch(ROOT + "content/texts.json?v=" + Date.now()).then(r => r.json()), saved = rc.texts, merged = {};
@@ -254,6 +254,32 @@ function renderContact(){
 }
 
 
+/* servizi spuntati nell'app: icona + nome tradotto; poi quelli scritti a mano */
+const AM_IC={"wifi":"📶","parking":"🅿️","parking_paid":"🅿️","ac":"❄️","heating":"🔥","elevator":"🛗","reception":"🛎️","nonsmoking":"🚭","family":"👨‍👩‍👧","accessible":"♿","pets":"🐾","luggage":"🧳","transfer":"🚐","laundry":"🧺","breakfast":"🥐","restaurant":"🍽️","bar":"🍹","roomservice":"🛎️","shared_kitchen":"🍳","pool":"🏊","garden":"🌳","terrace":"☀️","seaview":"🌊","beach":"🏖️","bbq":"🍖","spa":"💆","gym":"🏋️","kids":"🧸","animation":"🎉","private_bath":"🚿","shower":"🚿","bathtub":"🛁","bidet":"🚽","hairdryer":"💨","toiletries":"🧴","linen":"🛏️","tv":"📺","fridge":"🧊","minibar":"🍾","coffee":"☕","safe":"🔐","desk":"🪑","wardrobe":"👔","kitchenette":"🍳","soundproof":"🔇","ground_floor":"♿","gardenview":"🌳","balcony":"🌅","d_beach":"🏖️","d_centre":"🏛️","d_supermarket":"🛒","d_restaurant":"🍽️","d_bus":"🚌","d_station":"🚉","d_port":"⛴️","d_airport":"✈️"};
+function featLis(keys, extra){
+  const a=(Array.isArray(keys)?keys:[]).map(k=>`<li><span class="ai">${AM_IC[k]||"✓"}</span>${esc(t("am_"+k)||k)}</li>`)
+    .concat((extra||[]).map(x=>`<li><span class="ai">✓</span>${esc(x)}</li>`));
+  return a.join("");
+}
+function distLis(obj, extra){
+  const a=Object.keys(obj||{}).filter(k=>String(obj[k]||"").trim()).map(k=>`<li><span class="ai">${AM_IC["d_"+k]||"📍"}</span>${esc(t("dist_"+k)||k)}: <b>${esc(obj[k])}</b></li>`)
+    .concat((extra||[]).map(x=>`<li><span class="ai">📍</span>${esc(x)}</li>`));
+  return a.join("");
+}
+/* Camere di un hotel / B&B (si aggiungono dall'app, scheda «🛏️ Camere») */
+function roomsHtml(h){
+  const rooms=(h.rooms||[]).filter(r=>r && r.visible!==false && (L(r.title)||r.img));
+  if(!rooms.length) return "";
+  const H=L(h.title);
+  return `<section class="rooms" id="rooms"><h2>${esc(t("rooms_title"))}</h2>${rooms.map(r=>{ const R=L(r.title)||"", am=featLis(r.features, L(r.amenities));
+    return `<article class="wide room"><div>${gallery([r.img].concat(r.photos||[]), R)}</div><div class="w-body">
+      <h3>${esc(R)}</h3>
+      ${r.guests||L(r.beds)||r.size?`<div class="meta">${r.guests?`<span class="chip">👥 ${esc(r.guests)} ${t("guests")}</span>`:""}${L(r.beds)?`<span class="chip">🛏️ ${esc(L(r.beds))}</span>`:""}${r.size?`<span class="chip">📐 ${esc(r.size)}</span>`:""}</div>`:""}
+      ${paras(L(r.desc))}
+      ${am?`<ul class="amen feat">${am}</ul>`:""}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto"><span class="price">${r.price?esc(t("price_from")+" "+r.price):""}</span>
+      <a class="btn btn-red" href="#contact" data-pick="house" data-title="${esc(H+" – "+R)}">${t("s_info")}</a></div></div></article>`; }).join("")}</section>`;
+}
 /* Pagina di una casa / escursione (casa/*.html, escursione/*.html) */
 const paras = s => String(s||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("");
 function miniCard(href, img, title, chips){
@@ -268,7 +294,7 @@ function renderDetail(){
   if(i<0){ box.innerHTML=`<p style="padding:40px 0">${esc(t("not_found")||"Pagina non trovata.")}</p>`; return; }
   if(box.dataset.kind==="house"){
     const h=(SITE.houses||[])[i]; if(!h || !hasCodes(h) || !isVis(h)){ box.innerHTML=`<p style="padding:40px 0">${esc(t("not_found")||"Pagina non trovata.")}</p>`; return; }
-    const am=L(h.amenities)||[], di=L(h.distances)||[];
+    const am=featLis(h.features, L(h.amenities)), di=distLis(h.dist, L(h.distances));
     const mapUrl=h.map?(/^https?:/.test(h.map)?h.map:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(h.map)):"";
     document.title = L(h.title) + " · Włoski z Dominiką";
     box.innerHTML = `<div class="detail-top"><div>${gallery([h.img].concat(h.photos||[]), L(h.title))}</div>
@@ -282,7 +308,7 @@ function renderDetail(){
         ${mapUrl?`<p><a class="link" href="${esc(mapUrl)}" target="_blank" rel="noopener">🗺️ ${t("see_map")}</a></p>`:""}
       </div></div>
       <div class="detail-cols"><div class="detail-text">${paras(L(h.desc))}</div>
-      ${am.length||di.length?`<aside class="detail-aside">${am.length?`<h3>${t("amenities")}</h3><ul class="amen">${am.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}${di.length?`<h3>${t("distances")}</h3><ul>${di.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}</aside>`:""}</div>`;
+      ${am||di?`<aside class="detail-aside">${am?`<h3>${t(h.features&&h.features.length?"feat_title":"amenities")}</h3><ul class="amen feat">${am}</ul>`:""}${di?`<h3>${t("distances")}</h3><ul class="feat dist">${di}</ul>`:""}</aside>`:""}</div>` + roomsHtml(h);
     if(more){ const others=housesForPage().filter(x=>x!==h).slice(0,3);
       more.closest("section").style.display = others.length ? "" : "none";
       more.innerHTML = others.map(x=>{ const j=SITE.houses.indexOf(x); return miniCard(houseUrl(j), x.img, L(x.title), x.place?`<span class="chip">📍 ${esc(x.place)}</span>`:""); }).join(""); }

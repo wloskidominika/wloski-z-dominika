@@ -44,9 +44,9 @@ async function saveKey(key, d) {
   edCache[key] = clone(d);
 }
 /* al primo accesso copio nel database tutto quello che c'è oggi sul sito */
-let SEEDED = false;
-window.seedSite = async function () {
-  if (SEEDED) return; SEEDED = true;
+let SEEDP = null;
+window.seedSite = function () { return SEEDP || (SEEDP = seedRun()); };
+async function seedRun() {
   try {
     const { data: rows, error } = await sb.from("site_content").select("key");
     if (error) { console.warn("site_content:", error.message); return; }
@@ -82,8 +82,6 @@ window.seedSite = async function () {
           for (const k in OLD[l]) if (d[k] && d[k] === OLD[l][k] && base[l][k] && base[l][k] !== d[k]) { d[k] = base[l][k]; ch = true; } }
         if (ch) await sb.from("site_content").update({ data: row.data, updated_at: new Date().toISOString() }).eq("key", "texts"); }
       const { data: hr } = await sb.from("site_content").select("data").eq("key", "hotels").maybeSingle();
-      if (hr && hr.data && !hr.data.pub_2611) { hr.data.page_visible = true; hr.data.pub_2611 = true;
-        await sb.from("site_content").update({ data: hr.data, updated_at: new Date().toISOString() }).eq("key", "hotels"); }
       /* strutture nuove preparate nel file di base: entrano nell'app una sola volta (se le cancelli non tornano) */
       if (hr && hr.data) { const sh = await fetch("/content/hotels.json?v=" + Date.now()).then(r => r.json()).catch(() => null);
         const items = hr.data.items || (hr.data.items = []), done = hr.data.seeded || (hr.data.seeded = []); let ch = false;
@@ -95,7 +93,7 @@ window.seedSite = async function () {
       if (all && all.items && all.items.length) await sb.from("site_posts").upsert(all.items.map(p => ({ slug: p.slug, data: p.data })), { onConflict: "slug", ignoreDuplicates: true });
     }
   } catch (e) { console.warn("seed", e); }
-};
+}
 
 /* ---------- foto: ridotte sul telefono e caricate su Aruba ---------- */
 async function shrink(file) {
@@ -202,6 +200,19 @@ function onePic(f, val, set) {
   draw(val);
   return box;
 }
+/* caselle da spuntare (servizi e dotazioni, come su Booking) */
+function checkGrid(f, val, set) {
+  const on = new Set(Array.isArray(val) ? val : []), box = h("div", { class: "checks" });
+  let g = null, grid = null;
+  (f.options || []).forEach(o => {
+    if (o.group !== g) { g = o.group; if (g) box.append(h("div", { class: "ck-g" }, g)); grid = h("div", { class: "ck-grid" }); box.append(grid); }
+    const cb = h("input", { type: "checkbox" }); cb.checked = on.has(o.value);
+    cb.onchange = () => { cb.checked ? on.add(o.value) : on.delete(o.value); const order = f.options.map(x => x.value).filter(v => on.has(v)); set(order.length ? order : undefined); markDirty(); };
+    grid.append(h("label", { class: "ck" + (cb.checked ? " on" : "") }, cb, h("span", {}, o.label)));
+    cb.addEventListener("change", () => cb.parentNode.classList.toggle("on", cb.checked));
+  });
+  return box;
+}
 /* più foto, in ordine */
 function manyPics(f, arr, set) {
   const box = h("div", { class: "pics" });
@@ -280,6 +291,7 @@ function field(f, get, set, opts = {}) {
   if (w === "hidden") return h("span");
   if (isLangObj(f)) { A(wrap, label(), hintEl(f), langBlock(f, get(), set)); return wrap; }
   if (w === "image" || w === "file") { A(wrap, label(), hintEl(f), onePic(f, get(), set)); return wrap; }
+  if (w === "checks") { A(wrap, label(), hintEl(f), checkGrid(f, get(), set)); return wrap; }
   if (w === "object") {
     const o = get() && typeof get() === "object" ? get() : {}; set(o);
     const kids = f.fields.map(x => field(x, () => o[x.name], v => { if (v === undefined) delete o[x.name]; else o[x.name] = v; }, { flat: false }));
@@ -380,6 +392,8 @@ window.openEditor = async function (key) {
   if (key === "texts" && !TEXTS_USED) TEXTS_USED = await fetch("/assets/texts-used.json?v=" + Date.now()).then(r => r.json()).catch(() => null);
   if (!ED_KEYS.includes(key)) { location.hash = "home"; return; }
   if (ED.key === key && $("#edForm").childElementCount) return;
+  $("#edForm").innerHTML = '<p class="muted">⏳ Carico…</p>';
+  if (SEEDP) await SEEDP.catch(() => {});
   const s = await schema(), def = s.files[key];
   $("#paneTitle").textContent = cleanLabel(def.label) || "Il sito";
   $("#edDesc").innerHTML = (def.description ? esc(def.description) + "<br>" : "") + "Quando hai finito premi <b>💾 Salva</b>: le modifiche sono subito sul sito.";
@@ -556,3 +570,13 @@ $("#blTr").onclick = async () => {
   } catch (e) { alert(e.message); }
   btn.disabled = false; btn.textContent = "🌍 Crea le altre lingue";
 };
+
+/* stile delle caselle da spuntare */
+(() => { const st = document.createElement("style");
+  st.textContent = `.checks{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px 12px}
+  .ck-g{font-weight:700;color:var(--green);margin:12px 0 6px;font-size:.9rem}
+  .ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+  .ck{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:400;font-size:.92rem;margin:0;background:#fff}
+  .ck input{width:18px;height:18px;accent-color:var(--green);flex:none;margin:0}
+  .ck.on{border-color:var(--green);background:#eef6f1}`;
+  document.head.append(st); })();

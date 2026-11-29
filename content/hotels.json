@@ -46,73 +46,21 @@
     "pl": "B&B Residenza Gurnea znajduje się w samym sercu Tropei, zaledwie 450 metrów od głównego placu i kilka kroków od starego miasta i plaż.\n\nOferuje 4 przytulne, zadbane pokoje, niektóre z widokiem na morze, wszystkie z prywatną łazienką, klimatyzacją i światłowodowym Wi-Fi. Najczęściej wybierany jest pokój 202 z pięknym widokiem na morze.\n\nWłoskie śniadanie to produkty i ekspres do kawy w pokoju. Prywatny parking jest bezpłatny.",
     "es": "El B&B Residenza Gurnea está en el corazón de Tropea, a solo 450 metros de la plaza principal y a pocos pasos del casco antiguo y de las playas.\n\nOfrece 4 habitaciones acogedoras y cuidadas, algunas con vistas al mar, todas con baño privado, aire acondicionado y Wi-Fi por fibra. La habitación 202, con sus preciosas vistas al mar, es la más solicitada.\n\nEl desayuno italiano se sirve con productos y cafetera en la habitación. El aparcamiento privado es gratuito."
    },
-   "amenities": {
-    "it": [
-     "Wi-Fi gratuito veloce in fibra ottica",
-     "Colazione italiana (prodotti in camera, macchina del caffè)",
-     "Aria condizionata inverter (anche in inverno)",
-     "Parcheggio privato gratuito",
-     "Bagno privato con bidet in ogni camera",
-     "TV a schermo piatto e frigorifero",
-     "Alcune camere con vista mare"
-    ],
-    "de": [
-     "Kostenloses schnelles Glasfaser-WLAN",
-     "Italienisches Frühstück (Produkte im Zimmer, Kaffeemaschine)",
-     "Inverter-Klimaanlage (auch im Winter)",
-     "Kostenloser privater Parkplatz",
-     "Eigenes Bad mit Bidet in jedem Zimmer",
-     "Flachbild-TV und Kühlschrank",
-     "Einige Zimmer mit Meerblick"
-    ],
-    "en": [
-     "Free fast fibre Wi-Fi",
-     "Italian breakfast (products in the room, coffee machine)",
-     "Inverter air conditioning (also in winter)",
-     "Free private parking",
-     "Private bathroom with bidet in every room",
-     "Flat-screen TV and fridge",
-     "Some rooms with sea view"
-    ],
-    "pl": [
-     "Bezpłatne szybkie Wi-Fi światłowodowe",
-     "Włoskie śniadanie (produkty w pokoju, ekspres do kawy)",
-     "Klimatyzacja inwerterowa (także zimą)",
-     "Bezpłatny prywatny parking",
-     "Prywatna łazienka z bidetem w każdym pokoju",
-     "Telewizor z płaskim ekranem i lodówka",
-     "Niektóre pokoje z widokiem na morze"
-    ],
-    "es": [
-     "Wi-Fi gratuito rápido por fibra",
-     "Desayuno italiano (productos en la habitación, cafetera)",
-     "Aire acondicionado inverter (también en invierno)",
-     "Aparcamiento privado gratuito",
-     "Baño privado con bidé en cada habitación",
-     "TV de pantalla plana y nevera",
-     "Algunas habitaciones con vistas al mar"
-    ]
-   },
-   "distances": {
-    "it": [
-     "Piazza di Tropea: 450 m"
-    ],
-    "de": [
-     "Hauptplatz Tropea: 450 m"
-    ],
-    "en": [
-     "Tropea main square: 450 m"
-    ],
-    "pl": [
-     "Rynek w Tropei: 450 m"
-    ],
-    "es": [
-     "Plaza de Tropea: 450 m"
-    ]
-   },
    "map": "Tropea VV",
    "cin": "IT102044B4DA6HWCB6",
-   "cir": "102044-AFF-00170"
+   "cir": "102044-AFF-00170",
+   "features": [
+    "wifi",
+    "parking",
+    "ac",
+    "heating",
+    "nonsmoking",
+    "breakfast",
+    "seaview"
+   ],
+   "dist": {
+    "centre": "450 m"
+   }
   },
   {
    "id": "hotel-zambrone",

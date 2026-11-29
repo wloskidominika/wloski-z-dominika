@@ -567,8 +567,51 @@ collections:
         label: Ospiti (es. 2–4)
         widget: string
         required: false
+      - name: features
+        label: "✅ Servizi e dotazioni (spunta quelli che ci sono)"
+        widget: checks
+        required: false
+        hint: "Spunta le caselle. Sul sito compaiono con le icone, già tradotti in 5 lingue."
+        options: [{"value": "wifi", "label": "📶 Wi-Fi gratuito", "group": "Generali"}, {"value": "parking", "label": "🅿️ Parcheggio gratuito", "group": "Generali"}, {"value": "parking_paid", "label": "🅿️ Parcheggio a pagamento", "group": "Generali"}, {"value": "ac", "label": "❄️ Aria condizionata", "group": "Generali"}, {"value": "heating", "label": "🔥 Riscaldamento", "group": "Generali"}, {"value": "elevator", "label": "🛗 Ascensore", "group": "Generali"}, {"value": "reception", "label": "🛎️ Reception 24 ore su 24", "group": "Generali"}, {"value": "nonsmoking", "label": "🚭 Camere non fumatori", "group": "Generali"}, {"value": "family", "label": "👨‍👩‍👧 Camere familiari", "group": "Generali"}, {"value": "accessible", "label": "♿ Accessibile ai disabili", "group": "Generali"}, {"value": "pets", "label": "🐾 Animali ammessi", "group": "Generali"}, {"value": "luggage", "label": "🧳 Deposito bagagli", "group": "Generali"}, {"value": "transfer", "label": "🚐 Servizio navetta / transfer", "group": "Generali"}, {"value": "laundry", "label": "🧺 Lavanderia", "group": "Generali"}, {"value": "breakfast", "label": "🥐 Colazione inclusa", "group": "Cibo e bevande"}, {"value": "restaurant", "label": "🍽️ Ristorante", "group": "Cibo e bevande"}, {"value": "bar", "label": "🍹 Bar", "group": "Cibo e bevande"}, {"value": "roomservice", "label": "🛎️ Servizio in camera", "group": "Cibo e bevande"}, {"value": "shared_kitchen", "label": "🍳 Cucina in comune", "group": "Cibo e bevande"}, {"value": "pool", "label": "🏊 Piscina", "group": "Esterni e benessere"}, {"value": "garden", "label": "🌳 Giardino", "group": "Esterni e benessere"}, {"value": "terrace", "label": "☀️ Terrazza", "group": "Esterni e benessere"}, {"value": "seaview", "label": "🌊 Vista mare", "group": "Esterni e benessere"}, {"value": "beach", "label": "🏖️ Spiaggia privata o lido convenzionato", "group": "Esterni e benessere"}, {"value": "bbq", "label": "🍖 Barbecue", "group": "Esterni e benessere"}, {"value": "spa", "label": "💆 Spa / centro benessere", "group": "Esterni e benessere"}, {"value": "gym", "label": "🏋️ Palestra", "group": "Esterni e benessere"}, {"value": "kids", "label": "🧸 Area giochi per bambini", "group": "Esterni e benessere"}, {"value": "animation", "label": "🎉 Animazione", "group": "Esterni e benessere"}]
+      - name: dist
+        label: "📍 Distanze (scrivi solo quelle che conosci, es. 300 m oppure 5 km)"
+        widget: object
+        collapsed: false
+        fields:
+        - name: beach
+          label: "🏖️ Spiaggia"
+          widget: string
+          required: false
+        - name: centre
+          label: "🏛️ Centro storico"
+          widget: string
+          required: false
+        - name: supermarket
+          label: "🛒 Supermercato"
+          widget: string
+          required: false
+        - name: restaurant
+          label: "🍽️ Ristoranti"
+          widget: string
+          required: false
+        - name: bus
+          label: "🚌 Fermata autobus"
+          widget: string
+          required: false
+        - name: station
+          label: "🚉 Stazione ferroviaria"
+          widget: string
+          required: false
+        - name: port
+          label: "⛴️ Porto"
+          widget: string
+          required: false
+        - name: airport
+          label: "✈️ Aeroporto di Lamezia Terme"
+          widget: string
+          required: false
       - name: amenities
-        label: Dotazioni e servizi (una per riga)
+        label: Altre dotazioni non in elenco (una per riga, facoltative)
         widget: object
         collapsed: true
         fields:
@@ -593,7 +636,7 @@ collections:
           widget: list
           required: false
       - name: distances
-        label: 'Distanze (es. Spiaggia: 300 m)'
+        label: 'Altre distanze non in elenco (es. Tropea: 7 km)'
         widget: object
         collapsed: true
         fields:
@@ -795,8 +838,51 @@ collections:
         label: Ospiti (es. 2–4)
         widget: string
         required: false
+      - name: features
+        label: "✅ Servizi e dotazioni (spunta quelli che ci sono)"
+        widget: checks
+        required: false
+        hint: "Spunta le caselle. Sul sito compaiono con le icone, già tradotti in 5 lingue."
+        options: [{"value": "wifi", "label": "📶 Wi-Fi gratuito", "group": "Generali"}, {"value": "parking", "label": "🅿️ Parcheggio gratuito", "group": "Generali"}, {"value": "parking_paid", "label": "🅿️ Parcheggio a pagamento", "group": "Generali"}, {"value": "ac", "label": "❄️ Aria condizionata", "group": "Generali"}, {"value": "heating", "label": "🔥 Riscaldamento", "group": "Generali"}, {"value": "elevator", "label": "🛗 Ascensore", "group": "Generali"}, {"value": "reception", "label": "🛎️ Reception 24 ore su 24", "group": "Generali"}, {"value": "nonsmoking", "label": "🚭 Camere non fumatori", "group": "Generali"}, {"value": "family", "label": "👨‍👩‍👧 Camere familiari", "group": "Generali"}, {"value": "accessible", "label": "♿ Accessibile ai disabili", "group": "Generali"}, {"value": "pets", "label": "🐾 Animali ammessi", "group": "Generali"}, {"value": "luggage", "label": "🧳 Deposito bagagli", "group": "Generali"}, {"value": "transfer", "label": "🚐 Servizio navetta / transfer", "group": "Generali"}, {"value": "laundry", "label": "🧺 Lavanderia", "group": "Generali"}, {"value": "breakfast", "label": "🥐 Colazione inclusa", "group": "Cibo e bevande"}, {"value": "restaurant", "label": "🍽️ Ristorante", "group": "Cibo e bevande"}, {"value": "bar", "label": "🍹 Bar", "group": "Cibo e bevande"}, {"value": "roomservice", "label": "🛎️ Servizio in camera", "group": "Cibo e bevande"}, {"value": "shared_kitchen", "label": "🍳 Cucina in comune", "group": "Cibo e bevande"}, {"value": "pool", "label": "🏊 Piscina", "group": "Esterni e benessere"}, {"value": "garden", "label": "🌳 Giardino", "group": "Esterni e benessere"}, {"value": "terrace", "label": "☀️ Terrazza", "group": "Esterni e benessere"}, {"value": "seaview", "label": "🌊 Vista mare", "group": "Esterni e benessere"}, {"value": "beach", "label": "🏖️ Spiaggia privata o lido convenzionato", "group": "Esterni e benessere"}, {"value": "bbq", "label": "🍖 Barbecue", "group": "Esterni e benessere"}, {"value": "spa", "label": "💆 Spa / centro benessere", "group": "Esterni e benessere"}, {"value": "gym", "label": "🏋️ Palestra", "group": "Esterni e benessere"}, {"value": "kids", "label": "🧸 Area giochi per bambini", "group": "Esterni e benessere"}, {"value": "animation", "label": "🎉 Animazione", "group": "Esterni e benessere"}]
+      - name: dist
+        label: "📍 Distanze (scrivi solo quelle che conosci, es. 300 m oppure 5 km)"
+        widget: object
+        collapsed: false
+        fields:
+        - name: beach
+          label: "🏖️ Spiaggia"
+          widget: string
+          required: false
+        - name: centre
+          label: "🏛️ Centro storico"
+          widget: string
+          required: false
+        - name: supermarket
+          label: "🛒 Supermercato"
+          widget: string
+          required: false
+        - name: restaurant
+          label: "🍽️ Ristoranti"
+          widget: string
+          required: false
+        - name: bus
+          label: "🚌 Fermata autobus"
+          widget: string
+          required: false
+        - name: station
+          label: "🚉 Stazione ferroviaria"
+          widget: string
+          required: false
+        - name: port
+          label: "⛴️ Porto"
+          widget: string
+          required: false
+        - name: airport
+          label: "✈️ Aeroporto di Lamezia Terme"
+          widget: string
+          required: false
       - name: amenities
-        label: Dotazioni e servizi (una per riga)
+        label: Altre dotazioni non in elenco (una per riga, facoltative)
         widget: object
         collapsed: true
         fields:
@@ -821,7 +907,7 @@ collections:
           widget: list
           required: false
       - name: distances
-        label: 'Distanze (es. Spiaggia: 300 m)'
+        label: 'Altre distanze non in elenco (es. Tropea: 7 km)'
         widget: object
         collapsed: true
         fields:
@@ -906,6 +992,149 @@ collections:
         - name: es
           label: Español
           widget: text
+          required: false
+      - name: rooms
+        label: 🛏️ Camere
+        label_singular: Camera
+        widget: list
+        required: false
+        hint: "Aggiungi una scheda per ogni camera (es. Camera 101, Camera 202 vista mare) con le sue foto. Compaiono nella pagina della struttura, sotto la descrizione."
+        summary: '{{fields.title.it}}'
+        fields:
+        - name: visible
+          label: 👁️ Visibile sul sito
+          widget: boolean
+          required: false
+          default: true
+        - name: title
+          label: Nome della camera (es. Camera 202 · Vista mare)
+          widget: object
+          collapsed: false
+          fields:
+          - name: it
+            label: Italiano
+            widget: string
+            required: false
+          - name: de
+            label: Deutsch
+            widget: string
+            required: false
+          - name: en
+            label: English
+            widget: string
+            required: false
+          - name: pl
+            label: Polski
+            widget: string
+            required: false
+          - name: es
+            label: Español
+            widget: string
+            required: false
+        - name: img
+          label: Foto principale della camera
+          widget: image
+          required: false
+        - name: photos
+          label: Altre foto della camera
+          widget: list
+          required: false
+          field:
+            name: src
+            label: Foto
+            widget: image
+        - name: guests
+          label: Ospiti (es. 2 oppure 2–3)
+          widget: string
+          required: false
+        - name: size
+          label: Dimensione (es. 20 m²)
+          widget: string
+          required: false
+        - name: beds
+          label: Letti (es. 1 matrimoniale + 1 singolo)
+          widget: object
+          collapsed: true
+          fields:
+          - name: it
+            label: Italiano
+            widget: string
+            required: false
+          - name: de
+            label: Deutsch
+            widget: string
+            required: false
+          - name: en
+            label: English
+            widget: string
+            required: false
+          - name: pl
+            label: Polski
+            widget: string
+            required: false
+          - name: es
+            label: Español
+            widget: string
+            required: false
+        - name: desc
+          label: Descrizione della camera
+          widget: object
+          collapsed: false
+          fields:
+          - name: it
+            label: Italiano
+            widget: text
+            required: false
+          - name: de
+            label: Deutsch
+            widget: text
+            required: false
+          - name: en
+            label: English
+            widget: text
+            required: false
+          - name: pl
+            label: Polski
+            widget: text
+            required: false
+          - name: es
+            label: Español
+            widget: text
+            required: false
+        - name: features
+          label: "✅ Dotazioni della camera (spunta quelle che ci sono)"
+          widget: checks
+          required: false
+          hint: "Spunta le caselle. Sul sito compaiono con le icone, già tradotti in 5 lingue."
+          options: [{"value": "private_bath", "label": "🚿 Bagno privato", "group": "Bagno"}, {"value": "shower", "label": "🚿 Doccia", "group": "Bagno"}, {"value": "bathtub", "label": "🛁 Vasca da bagno", "group": "Bagno"}, {"value": "bidet", "label": "🚽 Bidet", "group": "Bagno"}, {"value": "hairdryer", "label": "💨 Asciugacapelli", "group": "Bagno"}, {"value": "toiletries", "label": "🧴 Set di cortesia", "group": "Bagno"}, {"value": "linen", "label": "🛏️ Lenzuola e asciugamani", "group": "Bagno"}, {"value": "ac", "label": "❄️ Aria condizionata", "group": "Camera"}, {"value": "heating", "label": "🔥 Riscaldamento", "group": "Camera"}, {"value": "wifi", "label": "📶 Wi-Fi gratuito", "group": "Camera"}, {"value": "tv", "label": "📺 TV a schermo piatto", "group": "Camera"}, {"value": "fridge", "label": "🧊 Frigorifero", "group": "Camera"}, {"value": "minibar", "label": "🍾 Minibar", "group": "Camera"}, {"value": "coffee", "label": "☕ Macchina del caffè / bollitore", "group": "Camera"}, {"value": "safe", "label": "🔐 Cassaforte", "group": "Camera"}, {"value": "desk", "label": "🪑 Scrivania", "group": "Camera"}, {"value": "wardrobe", "label": "👔 Armadio", "group": "Camera"}, {"value": "kitchenette", "label": "🍳 Angolo cottura", "group": "Camera"}, {"value": "soundproof", "label": "🔇 Insonorizzata", "group": "Camera"}, {"value": "ground_floor", "label": "♿ Piano terra / accessibile", "group": "Camera"}, {"value": "seaview", "label": "🌊 Vista mare", "group": "Vista ed esterni"}, {"value": "gardenview", "label": "🌳 Vista giardino", "group": "Vista ed esterni"}, {"value": "balcony", "label": "🌅 Balcone", "group": "Vista ed esterni"}, {"value": "terrace", "label": "☀️ Terrazza", "group": "Vista ed esterni"}]
+        - name: amenities
+          label: Altre dotazioni non in elenco (una per riga, facoltative)
+          widget: object
+          collapsed: true
+          fields:
+          - name: it
+            label: Italiano
+            widget: list
+            required: false
+          - name: de
+            label: Deutsch
+            widget: list
+            required: false
+          - name: en
+            label: English
+            widget: list
+            required: false
+          - name: pl
+            label: Polski
+            widget: list
+            required: false
+          - name: es
+            label: Español
+            widget: list
+            required: false
+        - name: price
+          label: Prezzo (es. 90 €/notte – la parola «da» si aggiunge da sola)
+          widget: string
           required: false
       - name: price
         label: Prezzo (es. 80 €/notte – la parola «da» si aggiunge da sola)
