@@ -5,6 +5,9 @@
    • Filmy: wklej link z YouTube w "youtube" albo plik .mp4 w "video".
    • Każdy tekst ma wersję "pl" (polski) i "it" (włoski).
    ===================================================================== */
+/* pagine pubblicate prima del 28/11: nel menu in alto usano il nome corto della pagina hotel */
+document.querySelectorAll('.menu a[data-i="nav_hotel"]').forEach(a => a.dataset.i = "nav_hotel_m");
+
 /* =====================================================================
    I contenuti sono nella cartella /content e si modificano dal pannello /admin
    ===================================================================== */
