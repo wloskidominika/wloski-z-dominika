@@ -985,7 +985,7 @@ function genPassword(){ const a="abcdefghjkmnpqrstuvwxyz", d="23456789"; let p="
   for(let i=0;i<6;i++) p+=a[Math.floor(Math.random()*a.length)]; p=p[0].toUpperCase()+p.slice(1);
   for(let i=0;i<3;i++) p+=d[Math.floor(Math.random()*d.length)]; return p; }
 $("#genPw").onclick=()=>{ $("#nuForm").password.value=genPassword(); };
-$$('[name="nuType"]').forEach(r=>r.onchange=()=>{ $("#nuCourses").style.visibility=$("#nuForm").nuType.value==="student"?"visible":"hidden"; });
+$$('[name="nuType"]').forEach(r=>r.onchange=()=>{ $("#nuCourses").style.visibility=($('[name="nuType"]:checked')||{}).value!=="client"?"visible":"hidden"; });
 const SITE_URL=location.origin;
 function credMsg(name,email,pw,lang){
   const area=SITE_URL+"/area.html";
@@ -1008,7 +1008,7 @@ function sendButtons(text,email,phone){
 }
 $("#nuForm").addEventListener("submit",async e=>{
   e.preventDefault(); const f=e.target, msg=$("#nuMsg"), btn=$("#nuSubmit");
-  const isStudent=f.nuType.value==="student";
+  const isStudent=($('[name="nuType"]:checked')||{}).value!=="client";
   const courses=isStudent?[f.c_it.checked&&"it",f.c_pl.checked&&"pl"].filter(Boolean):[];
   const data={p_email:f.email.value.trim(),p_password:f.password.value,p_full_name:f.full_name.value.trim(),p_phone:f.phone.value.trim()||null,p_lang:f.lang.value,p_courses:courses};
   if(data.p_password.length<8) return show(msg,"La password deve avere almeno 8 caratteri.","err");
