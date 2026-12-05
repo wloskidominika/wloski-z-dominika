@@ -435,6 +435,8 @@ case 'db': {
     });
     if ($t === 'requests' && $op === 'insert') foreach ($res as $r) notify_request($r);
     if ($t === 'reviews' && $op === 'insert' && !isAdmin($u)) foreach ($res as $r) send_mail(NOTIFY_TO, 'Nuova recensione da approvare – ' . $r['name'], "{$r['name']} ha lasciato una recensione (" . str_repeat('★', (int)$r['rating']) . "):\n\n{$r['body']}\n\nApprovala nella tua app: " . SITE_URL . "/app/#reviews");
+    if ($t === 'reviews' && $op === 'insert' && !isAdmin($u)) foreach ($res as $r) push_all('⭐ Nuova recensione: ' . $r['name'], str_repeat('★', (int)$r['rating']) . ' ' . mb_substr((string)$r['body'], 0, 120), '/app/#reviews');
+    if ($t === 'bookings' && $op === 'insert' && !isAdmin($u)) foreach ($res as $r) push_all('📅 Nuova prenotazione da confermare', trim(($u['full_name'] ?? $u['email'] ?? '') . ' · ' . ($r['item'] ?? $r['kind'] ?? '') . (!empty($r['date_from']) ? ' · ' . $r['date_from'] : '')), '/app/#bookings');
     out(!empty($in['returning']) ? $res : null);
 }
 
@@ -450,6 +452,24 @@ case 'rpc': {
     fail('Funzione sconosciuta.');
 }
 
+
+/* ---------- avvisi sul telefono ---------- */
+case 'push_key': if (!isAdmin($u)) fail('Operazione non permessa.', 403); out(vapid()['pub']);
+case 'push_sub': {
+    if (!isAdmin($u)) fail('Operazione non permessa.', 403);
+    $sub = (array)($in['sub'] ?? []); $ep = (string)($sub['endpoint'] ?? ''); $k = (array)($sub['keys'] ?? []);
+    if (!preg_match('~^https://~', $ep) || empty($k['p256dh']) || empty($k['auth'])) fail('Iscrizione non valida.');
+    locked('push', function () use ($ep, $k, $in) {
+        $all = array_values(array_filter(readf('push', []), fn($s) => $s['endpoint'] !== $ep));
+        $all[] = ['endpoint' => $ep, 'p256dh' => (string)$k['p256dh'], 'auth' => (string)$k['auth'], 'device' => cut($in['device'] ?? '', 80), 'created_at' => now()];
+        writef('push', array_slice($all, -10));
+    });
+    out(true);
+}
+case 'push_unsub': if (!isAdmin($u)) fail('Operazione non permessa.', 403);
+    locked('push', function () use ($in) { writef('push', array_values(array_filter(readf('push', []), fn($s) => $s['endpoint'] !== (string)($in['endpoint'] ?? '')))); }); out(true);
+case 'push_test': if (!isAdmin($u)) fail('Operazione non permessa.', 403);
+    push_all('🔔 Avvisi attivi', 'Da ora ti arriva un avviso per ogni richiesta, prenotazione e recensione.', '/app/'); out(count(readf('push', [])));
 /* ---------- visite ---------- */
 case 'visit': {
     throttle('visit', 120, 3600);
@@ -541,6 +561,68 @@ default: fail('Azione sconosciuta.', 404);
 }
 
 /* e-mail a Dominika per ogni richiesta dal sito */
+
+/* ---------- notifiche sul telefono (Web Push, come WhatsApp/Facebook) ---------- */
+function b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+function b64u_dec(string $s): string { return (string)base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4)); }
+function p256_pem(string $raw): string {   // chiave pubblica grezza (65 byte) → PEM
+    $der = hex2bin('3059301306072a8648ce3d020106082a8648ce3d030107034200') . $raw;
+    return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END PUBLIC KEY-----\n";
+}
+function p256_new(): array {
+    $k = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+    $d = openssl_pkey_get_details($k); openssl_pkey_export($k, $pem);
+    $pad = fn($x) => str_pad($x, 32, "\0", STR_PAD_LEFT);
+    return ['key' => $k, 'pem' => $pem, 'pub' => "\x04" . $pad($d['ec']['x']) . $pad($d['ec']['y'])];
+}
+function vapid(): array {
+    return locked('vapid', function () {
+        $v = readf('vapid', []);
+        if (empty($v['pem'])) { $k = p256_new(); $v = ['pem' => $k['pem'], 'pub' => b64u($k['pub'])]; writef('vapid', $v); }
+        return $v;
+    });
+}
+function der2raw(string $der): string {   // firma ECDSA DER → r||s (64 byte)
+    $o = 3; $lr = ord($der[$o]); $r = substr($der, $o + 1, $lr); $o += 1 + $lr + 1; $ls = ord($der[$o]); $s = substr($der, $o + 1, $ls);
+    $fix = fn($x) => str_pad(ltrim($x, "\0"), 32, "\0", STR_PAD_LEFT);
+    return $fix($r) . $fix($s);
+}
+function vapid_auth(string $endpoint): string {
+    $v = vapid(); $u = parse_url($endpoint);
+    $h = b64u(json_encode(['typ' => 'JWT', 'alg' => 'ES256']));
+    $c = b64u(json_encode(['aud' => $u['scheme'] . '://' . $u['host'], 'exp' => time() + 12 * 3600, 'sub' => 'mailto:' . MAIL_FROM]));
+    openssl_sign("$h.$c", $sig, openssl_pkey_get_private($v['pem']), OPENSSL_ALGO_SHA256);
+    return 'vapid t=' . "$h.$c." . b64u(der2raw($sig)) . ', k=' . $v['pub'];
+}
+function push_encrypt(string $payload, string $uaPub, string $auth): string {   // RFC 8291 (aes128gcm)
+    $as = p256_new();
+    $secret = openssl_pkey_derive(openssl_pkey_get_public(p256_pem($uaPub)), $as['key'], 32);
+    $ikm = hash_hkdf('sha256', $secret, 32, "WebPush: info\0" . $uaPub . $as['pub'], $auth);
+    $salt = random_bytes(16);
+    $cek = hash_hkdf('sha256', $ikm, 16, "Content-Encoding: aes128gcm\0", $salt);
+    $nonce = hash_hkdf('sha256', $ikm, 12, "Content-Encoding: nonce\0", $salt);
+    $ct = openssl_encrypt($payload . "\x02", 'aes-128-gcm', $cek, OPENSSL_RAW_DATA, $nonce, $tag);
+    return $salt . pack('N', 4096) . chr(65) . $as['pub'] . $ct . $tag;
+}
+function push_send(array $sub, array $msg): int {
+    $body = push_encrypt(json_encode($msg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), b64u_dec($sub['p256dh']), b64u_dec($sub['auth']));
+    $hd = ['Authorization: ' . vapid_auth($sub['endpoint']), 'Content-Encoding: aes128gcm', 'Content-Type: application/octet-stream', 'TTL: 86400', 'Urgency: high'];
+    if (function_exists('curl_init')) {
+        $c = curl_init($sub['endpoint']);
+        curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $hd, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8]);
+        curl_exec($c); $code = (int)curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c); return $code;
+    }
+    $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", $hd), 'content' => $body, 'timeout' => 8, 'ignore_errors' => true]]);
+    @file_get_contents($sub['endpoint'], false, $ctx);
+    return isset($http_response_header[0]) && preg_match('/\s(\d{3})\s?/', $http_response_header[0], $m) ? (int)$m[1] : 0;
+}
+/* manda l'avviso a tutti i telefoni/computer di Dominika; toglie quelli non più validi */
+function push_all(string $title, string $body, string $url = '/app/'): void {
+    $subs = readf('push', []); if (!$subs) return;
+    $bad = [];
+    foreach ($subs as $i => $s) { try { $code = push_send($s, ['title' => $title, 'body' => $body, 'url' => $url]); } catch (Throwable $e) { $code = 0; } if ($code === 404 || $code === 410) $bad[] = $s['endpoint']; }
+    if ($bad) locked('push', function () use ($bad) { writef('push', array_values(array_filter(readf('push', []), fn($s) => !in_array($s['endpoint'], $bad, true)))); });
+}
 function notify_request(array $r): void {
     $lang = (string)($r['lang'] ?? '');
     $body = "Nuova richiesta da wloskizdominika.com\n"
@@ -557,4 +639,5 @@ function notify_request(array $r): void {
           . (!empty($r['email']) ? "Per rispondere basta premere «Rispondi».\n" : '');
     $flag = ['it' => '🇮🇹', 'de' => '🇩🇪', 'en' => '🇬🇧', 'pl' => '🇵🇱', 'es' => '🇪🇸'][$lang] ?? '';
     send_mail(NOTIFY_TO, trim($flag . ' Richiesta dal sito: ' . ($r['topic'] ?: 'messaggio') . ' – ' . $r['name']), $body, (string)($r['email'] ?? ''), (string)$r['name']);
+    push_all(trim('📩 ' . $flag . ' ' . $r['name']), 'Richiesta: ' . ($r['topic'] ?: 'messaggio') . (!empty($r['message']) ? ' – ' . mb_substr((string)$r['message'], 0, 120) : ''), '/app/#requests');
 }

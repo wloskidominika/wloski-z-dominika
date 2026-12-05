@@ -380,6 +380,13 @@ details.item.bad{border-color:#d93025}
     </div>
     <!-- ⚙️ IMPOSTAZIONI -->
     <div data-pane="settings" class="hidden">
+      <div class="card" style="margin-bottom:16px" id="pushCard">
+        <h3>🔔 Avvisi sul telefono (come WhatsApp)</h3>
+        <p class="muted" style="margin:6px 0 12px">Ti arriva una notifica sul telefono per ogni nuova richiesta dal sito, prenotazione o recensione, anche con l'app chiusa. Attivalo su ogni telefono o computer che usi.</p>
+        <p class="muted hidden" id="pushIos" style="margin:0 0 12px;background:#FFF6E5;padding:10px 12px;border-radius:10px">📱 <b>Su iPhone</b> prima devi mettere l'app nella schermata Home: apri <b>wloskizdominika.com/app/</b> con <b>Safari</b> → tasto <b>Condividi</b> (quadrato con la freccia) → <b>Aggiungi alla schermata Home</b>. Poi apri l'app dall'icona sulla Home, entra qui e premi il pulsante.</p>
+        <div class="row"><button class="btn btn-red" id="pushOn">🔔 Attiva gli avvisi su questo telefono</button><button class="btn btn-line btn-sm hidden" id="pushTest">Manda un avviso di prova</button></div>
+        <div class="msg" id="pushMsg" style="margin-top:10px"></div>
+      </div>
       <div class="card" style="margin-bottom:16px">
         <h3>🌍 Traduzioni automatiche (DeepL)</h3>
         <p class="muted" style="margin:6px 0 12px">Scrivi in italiano e premi <b>🌍 Traduci</b>: il testo viene tradotto in tedesco, inglese, polacco e spagnolo.
@@ -698,7 +705,8 @@ function renderBell(){
   // avviso sul dispositivo per le novità mai avvisate
   let sent=0; try{ sent=+localStorage.getItem(SENT_KEY)||0; }catch(_){}
   const nuove=it.filter(x=>x.t>sent);
-  if(nuove.length && sent && "Notification" in window && Notification.permission==="granted"){
+  let viaPush=""; try{ viaPush=localStorage.getItem("wzd-push"); }catch(_){}
+  if(nuove.length && sent && !viaPush && "Notification" in window && Notification.permission==="granted"){
     const title=nuove.length>1?nuove.length+" novità nella tua app":nuove[0].tx, opt={body:"Włoski z Dominiką",icon:"/media/app-icon-192.png",tag:"wzd"};
     (navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)):Promise.reject()).catch(()=>{ try{ new Notification(title,opt); }catch(_){} });
   }
@@ -709,14 +717,49 @@ $("#bellBtn").onclick=e=>{ e.stopPropagation(); const p=$("#bellPanel"), open=p.
   permBtn(); };
 document.addEventListener("click",e=>{ if(!e.target.closest("#bellPanel")&&!e.target.closest("#bellBtn")) $("#bellPanel").classList.add("hidden"); });
 $("#bellList").onclick=e=>{ if(e.target.closest("a")) $("#bellPanel").classList.add("hidden"); };
-function permBtn(){ const b=$("#bellPerm"); if(!("Notification" in window)){ b.classList.add("hidden"); return; }
-  b.textContent=Notification.permission==="granted"?"✅ Avvisi attivi":"📲 Attiva gli avvisi"; b.disabled=Notification.permission==="granted"; }
-$("#bellPerm").onclick=async()=>{ try{ await Notification.requestPermission(); }catch(_){} permBtn(); };
+function permBtn(){ const b=$("#bellPerm"); let on=""; try{ on=localStorage.getItem("wzd-push"); }catch(_){}
+  b.textContent=on?"✅ Avvisi sul telefono attivi":"📲 Avvisi sul telefono"; }
+$("#bellPerm").onclick=()=>{ $("#bellPanel").classList.add("hidden"); location.hash="settings"; setTimeout(()=>{ pushState(); $("#pushCard").scrollIntoView({behavior:"smooth"}); },150); };
 async function pollNotif(){ if(document.visibilityState!=="visible") return;
   await Promise.all([loadRequests(),loadBookings(),loadReviews()]).catch(()=>{}); stats(); renderBell(); }
 setInterval(pollNotif,60000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && !$("#app").classList.contains("hidden")) pollNotif(); });
 
+
+/* ---------- avvisi sul telefono (Web Push) ---------- */
+const isIos=/iPhone|iPad|iPod/.test(navigator.userAgent), standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const pushOk=()=>"serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const u8=b=>{ b=(b+"===".slice((b.length+3)%4)).replace(/-/g,"+").replace(/_/g,"/"); const r=atob(b), a=new Uint8Array(r.length); for(let i=0;i<r.length;i++) a[i]=r.charCodeAt(i); return a; };
+async function pushState(){
+  const on=$("#pushOn"), tst=$("#pushTest"), m=$("#pushMsg");
+  $("#pushIos").classList.toggle("hidden",!(isIos&&!standalone));
+  if(!pushOk()){ on.disabled=true; on.textContent="🔔 Attiva gli avvisi su questo telefono"; if(!(isIos&&!standalone)) show(m,"Questo browser non supporta gli avvisi. Usa Chrome, Edge o Safari aggiornati.","err"); return false; }
+  const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription();
+  const active=!!sub && Notification.permission==="granted";
+  on.textContent=active?"✅ Avvisi attivi su questo telefono":"🔔 Attiva gli avvisi su questo telefono"; on.disabled=active;
+  tst.classList.toggle("hidden",!active);
+  try{ localStorage.setItem("wzd-push",active?"1":""); }catch(_){}
+  return active;
+}
+async function pushOn(){
+  const m=$("#pushMsg");
+  if(isIos&&!standalone){ $("#pushIos").classList.remove("hidden"); return show(m,"Prima aggiungi l'app alla schermata Home (vedi sopra).","err"); }
+  if(!pushOk()) return pushState();
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted") return show(m,"Non hai dato il permesso. Riprova e premi «Consenti». Se non te lo chiede più, attivalo nelle impostazioni del telefono → Notifiche.","err");
+    const {data:key,error}=await sb.call({a:"push_key"}); if(error) throw new Error(error.message);
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+    const r=await sb.call({a:"push_sub",sub:sub.toJSON(),device:(isIos?"iPhone":/Android/.test(navigator.userAgent)?"Android":"Computer")+" · "+new Date().toLocaleDateString("it-IT")});
+    if(r.error) throw new Error(r.error.message);
+    await pushState(); show(m,"✅ Fatto! Ti mando subito un avviso di prova.","ok");
+    await sb.call({a:"push_test"});
+  }catch(err){ show(m,"Non è stato possibile attivare gli avvisi: "+err.message,"err"); }
+}
+$("#pushOn").onclick=pushOn;
+$("#pushTest").onclick=async()=>{ await sb.call({a:"push_test"}); show($("#pushMsg"),"Avviso di prova mandato: arriva tra pochi secondi.","ok"); };
 /* ---------- richieste dal sito ---------- */
 const RST={new:"Nuova",answered:"Risposta",closed:"Archiviata"};
 let requests=[];
