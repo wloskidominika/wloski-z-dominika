@@ -26,13 +26,19 @@
       <label>Password<input name="password" type="password" required></label>
       <button class="btn btn-red">Importa tutto</button>
     </form>
+    <p style="margin-top:12px"><a href="#" id="forgot">Non ricordo la password vecchia</a></p>
+  </div>
+  <div class="card" id="newPw" hidden>
+    <p>✅ Link aperto. Scegli una nuova password per il <b>vecchio</b> sistema (serve solo adesso), poi parte l'importazione.</p>
+    <form id="f2"><label>Nuova password (almeno 8 caratteri)<input name="pw" type="password" minlength="8" required></label>
+      <button class="btn btn-red">Salva e importa tutto</button></form>
   </div>
   <div class="card"><div id="log">Pronto.</div></div>
 </div>
 <script src="/assets/aruba-db.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const OLD_URL="https://jpmjspntswdqcgrjjjyj.supabase.co", OLD_KEY="sb_publishable_TXRHSO0GyhIJT4jLVIhUmA_wRxGjFVG";
+const OLD_URL="https://jpmjspntswdqcgrjjjyj.supabase.co", OLD_KEY="sb_publishable_-Ngy8GF_-WvGmGm1IVFkjw_HwDuXGJ5";
 const A=window.ArubaDB, logEl=document.getElementById("log");
 const log=t=>{ logEl.textContent+="\n"+t; logEl.scrollTop=1e9; };
 (async()=>{
@@ -55,13 +61,29 @@ async function moveSitePhotos(old,obj){
   for(const p of paths){ if(await copyFile(old,"site",p)) s=s.split(OLD_URL+"/storage/v1/object/public/site/"+p).join(location.origin+"/media/up/"+p); }
   return JSON.parse(s);
 }
+const old=window.supabase.createClient(OLD_URL,OLD_KEY);
+/* torna dal link «nuova password» arrivato per e-mail */
+old.auth.onAuthStateChange((ev)=>{ if(ev==="PASSWORD_RECOVERY"){ document.getElementById("newPw").hidden=false; document.getElementById("newPw").scrollIntoView(); log("✅ Link dell'e-mail aperto: scegli la nuova password qui sopra."); } });
+document.getElementById("forgot").onclick=async e=>{
+  e.preventDefault(); const em=document.getElementById("f").email.value.trim();
+  if(!em){ log("Scrivi prima la tua e-mail nel campo E-mail."); return; }
+  const {error}=await old.auth.resetPasswordForEmail(em,{redirectTo:location.origin+"/app/importa.html"});
+  log(error?"❌ "+error.message:"📧 Ti ho mandato un'e-mail (guarda anche nello Spam). Apri il link dal computer: torni qui e scegli una nuova password.");
+};
+document.getElementById("f2").addEventListener("submit",async e=>{
+  e.preventDefault(); const btn=e.target.querySelector("button"); btn.disabled=true;
+  const {error}=await old.auth.updateUser({password:e.target.pw.value});
+  if(error){ log("❌ "+error.message); btn.disabled=false; return; }
+  log("✅ Password salvata.\n"); await runImport(); btn.disabled=false;
+});
 document.getElementById("f").addEventListener("submit",async e=>{
   e.preventDefault(); const f=e.target, btn=f.querySelector("button"); btn.disabled=true;
   logEl.textContent="Collegamento a Supabase…";
-  const old=window.supabase.createClient(OLD_URL,OLD_KEY);
   const {error}=await old.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
-  if(error){ log("❌ E-mail o password di Supabase non corrette."); btn.disabled=false; return; }
-  log("✅ Collegata.\n");
+  if(error){ log(/invalid login|credentials/i.test(error.message)?"❌ E-mail o password di Supabase non corrette. Se non la ricordi premi «Non ricordo la password vecchia».":"❌ "+error.message); btn.disabled=false; return; }
+  log("✅ Collegata.\n"); await runImport(); btn.disabled=false;
+});
+async function runImport(){
   for(const t of ["profiles","requests","bookings","reviews","materials","documents","site_content","site_posts","app_settings"]){
     let rows=await all(old,t); if(!rows.length){ log("• "+t+": vuota"); continue; }
     if(t==="site_content"||t==="site_posts") rows=await Promise.all(rows.map(async r=>Object.assign(r,{data:await moveSitePhotos(old,r.data)})));
@@ -72,8 +94,8 @@ document.getElementById("f").addEventListener("submit",async e=>{
   const v=await all(old,"visits");
   if(v.length){ for(let i=0;i<v.length;i+=500){ const j=await A.call({a:"import",table:"visits",rows:v.slice(i,i+500)}); if(j.error){ log("❌ visite: "+j.error.message); break; } } log("• visite: "+v.length+" copiate"); }
   log("\n🎉 Fatto! Torna all'app: trovi tutto su Aruba.\nNota: i clienti e gli studenti avranno una password nuova: mandagliela da «Clienti e studenti» (🔑 Nuova password).");
-  await old.auth.signOut(); btn.disabled=false;
-});
+  await old.auth.signOut();
+}
 </script>
 </body>
 </html>
