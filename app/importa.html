@@ -88,7 +88,10 @@ async function runImport(){
     let rows=await all(old,t); if(!rows.length){ log("• "+t+": vuota"); continue; }
     if(t==="site_content"||t==="site_posts") rows=await Promise.all(rows.map(async r=>Object.assign(r,{data:await moveSitePhotos(old,r.data)})));
     if(t==="materials"||t==="documents"){ let n=0; for(const r of rows) if(r.file_path && await copyFile(old,t,r.file_path)) n++; log("  file copiati ("+t+"): "+n); }
-    const j=await A.call({a:"import",table:t,rows});
+    // testi, foto e articoli del sito: vince la versione che avevi modificato nel vecchio sistema
+    const j=(t==="site_content"||t==="site_posts")
+      ? await A.from(t).upsert(rows.map(r=>({[t==="site_content"?"key":"slug"]:r[t==="site_content"?"key":"slug"],data:r.data,updated_at:r.updated_at||new Date().toISOString()})),{onConflict:t==="site_content"?"key":"slug"}).then(r=>({data:r.error?null:rows.length+" (aggiornati)",error:r.error}))
+      : await A.call({a:"import",table:t,rows});
     log("• "+t+": "+rows.length+" trovati, "+(j.error?"❌ "+j.error.message:(j.data+" aggiunti")));
   }
   const v=await all(old,"visits");
