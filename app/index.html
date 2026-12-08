@@ -727,7 +727,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 
 
 /* ---------- avvisi sul telefono (Web Push) ---------- */
-const isIos=/iPhone|iPad|iPod/.test(navigator.userAgent), standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const isIos=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1), standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 const pushOk=()=>"serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const u8=b=>{ b=(b+"===".slice((b.length+3)%4)).replace(/-/g,"+").replace(/_/g,"/"); const r=atob(b), a=new Uint8Array(r.length); for(let i=0;i<r.length;i++) a[i]=r.charCodeAt(i); return a; };
 async function pushState(){
